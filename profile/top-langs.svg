@@ -10,17 +10,17 @@
     <text x="0" y="0" class="header">Most Used Languages</text>
   </g>
   <g data-testid="main-card-body">
-  <g transform="translate(24, 66)"><circle cx="5" cy="-4" r="5" fill="#3572A5" /><text x="16" y="0" class="lang-name">Python 57.41%</text></g>
-  <g transform="translate(24, 90)"><circle cx="5" cy="-4" r="5" fill="#0EA5E9" /><text x="16" y="0" class="lang-name">YAML 25.42%</text></g>
-  <g transform="translate(24, 114)"><circle cx="5" cy="-4" r="5" fill="#89E051" /><text x="16" y="0" class="lang-name">Shell 14.31%</text></g>
-  <g transform="translate(24, 138)"><circle cx="5" cy="-4" r="5" fill="#384D54" /><text x="16" y="0" class="lang-name">Dockerfile 2.33%</text></g>
-  <g transform="translate(24, 162)"><circle cx="5" cy="-4" r="5" fill="#F34B7D" /><text x="16" y="0" class="lang-name">C++ 0.48%</text></g>
+  <g transform="translate(24, 66)"><circle cx="5" cy="-4" r="5" fill="#3572A5" /><text x="16" y="0" class="lang-name">Python 58.00%</text></g>
+  <g transform="translate(24, 90)"><circle cx="5" cy="-4" r="5" fill="#0EA5E9" /><text x="16" y="0" class="lang-name">YAML 24.98%</text></g>
+  <g transform="translate(24, 114)"><circle cx="5" cy="-4" r="5" fill="#89E051" /><text x="16" y="0" class="lang-name">Shell 14.20%</text></g>
+  <g transform="translate(24, 138)"><circle cx="5" cy="-4" r="5" fill="#384D54" /><text x="16" y="0" class="lang-name">Dockerfile 2.30%</text></g>
+  <g transform="translate(24, 162)"><circle cx="5" cy="-4" r="5" fill="#F34B7D" /><text x="16" y="0" class="lang-name">C++ 0.47%</text></g>
   <g transform="translate(24, 186)"><circle cx="5" cy="-4" r="5" fill="#DA3434" /><text x="16" y="0" class="lang-name">CMake 0.05%</text></g>
-  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#3572A5" stroke-width="14" stroke-dasharray="187.58 326.73" stroke-dashoffset="-0.00" transform="rotate(-90 248 118)" />
-  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#0EA5E9" stroke-width="14" stroke-dasharray="83.04 326.73" stroke-dashoffset="-187.58" transform="rotate(-90 248 118)" />
-  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#89E051" stroke-width="14" stroke-dasharray="46.75 326.73" stroke-dashoffset="-270.62" transform="rotate(-90 248 118)" />
-  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#384D54" stroke-width="14" stroke-dasharray="7.62 326.73" stroke-dashoffset="-317.37" transform="rotate(-90 248 118)" />
-  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#F34B7D" stroke-width="14" stroke-dasharray="1.58 326.73" stroke-dashoffset="-324.99" transform="rotate(-90 248 118)" />
-  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#DA3434" stroke-width="14" stroke-dasharray="0.16 326.73" stroke-dashoffset="-326.57" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#3572A5" stroke-width="14" stroke-dasharray="189.51 326.73" stroke-dashoffset="-0.00" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#0EA5E9" stroke-width="14" stroke-dasharray="81.60 326.73" stroke-dashoffset="-189.51" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#89E051" stroke-width="14" stroke-dasharray="46.39 326.73" stroke-dashoffset="-271.11" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#384D54" stroke-width="14" stroke-dasharray="7.53 326.73" stroke-dashoffset="-317.49" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#F34B7D" stroke-width="14" stroke-dasharray="1.55 326.73" stroke-dashoffset="-325.02" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#DA3434" stroke-width="14" stroke-dasharray="0.15 326.73" stroke-dashoffset="-326.57" transform="rotate(-90 248 118)" />
   </g>
 </svg>

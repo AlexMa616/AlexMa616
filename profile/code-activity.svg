@@ -11,24 +11,24 @@
   <rect x="0.5" y="0.5" rx="12" width="779" height="115" fill="#FFFFFF" stroke="#CBD5E1" />
 
   <text x="24" y="30" class="title">Code Activity &amp; Impact</text>
-  <text x="756" y="30" text-anchor="end" class="subtitle">Across 67 Merged PRs &amp; Recent Contributions</text>
+  <text x="756" y="30" text-anchor="end" class="subtitle">Across 69 Merged PRs &amp; Recent Contributions</text>
 
   <line x1="24" y1="42" x2="756" y2="42" class="divider" />
 
   <g transform="translate(105, 76)">
-    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#059669">+120,121</text>
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#059669">+121,546</text>
     <text x="0" y="22" text-anchor="middle" class="metric-label">Lines Added</text>
   </g>
   <line x1="201" y1="54" x2="201" y2="100" class="divider" />
 
   <g transform="translate(297, 76)">
-    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#DC2626">-18,942</text>
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#DC2626">-19,346</text>
     <text x="0" y="22" text-anchor="middle" class="metric-label">Lines Deleted</text>
   </g>
   <line x1="393" y1="54" x2="393" y2="100" class="divider" />
 
   <g transform="translate(489, 76)">
-    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#0369A1">1,585</text>
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#0369A1">1,613</text>
     <text x="0" y="22" text-anchor="middle" class="metric-label">Files Changed</text>
   </g>
   <line x1="585" y1="54" x2="585" y2="100" class="divider" />
