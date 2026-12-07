@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
-"""Generate Code Activity & Top Languages SVGs and sync private commits into github-stats.svg."""
+"""Generate Code Activity & Top Languages SVGs and sync private commits into github-stats.svg.
+
+Counts:
+1. All merged PRs authored by the viewer (additions, deletions, changed files, file languages).
+2. Direct (non-PR, non-merge) commits authored by the viewer on accessible private repositories
+   (including private organization repositories), without ever outputting private repo/file names.
+"""
 
 import argparse
 import json
 import math
 import os
 import re
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
 
 GRAPHQL_URL = "https://api.github.com/graphql"
+REST_API_URL = "https://api.github.com"
+MAX_DIRECT_PRIVATE_COMMIT_DETAILS = 150
 
 PR_QUERY = """
 query($cursor: String) {
   viewer {
+    id
     login
     contributionsCollection {
       totalCommitContributions
@@ -46,6 +56,47 @@ query($cursor: String) {
 }
 """
 
+PRIVATE_REPOS_QUERY = """
+query($cursor: String, $viewerId: ID!) {
+  viewer {
+    repositories(
+      first: 50
+      after: $cursor
+      privacy: PRIVATE
+      affiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER]
+    ) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        nameWithOwner
+        defaultBranchRef {
+          target {
+            ... on Commit {
+              history(first: 100, author: { id: $viewerId }) {
+                nodes {
+                  oid
+                  additions
+                  deletions
+                  changedFilesIfAvailable
+                  parents {
+                    totalCount
+                  }
+                  associatedPullRequests(first: 1) {
+                    totalCount
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
 EXT_TO_LANG = {
     ".py": "Python",
     ".sh": "Shell",
@@ -62,6 +113,10 @@ EXT_TO_LANG = {
     ".cu": "CUDA",
     ".cuh": "CUDA",
     ".cmake": "CMake",
+    ".go": "Go",
+    ".rs": "Rust",
+    ".ts": "TypeScript",
+    ".js": "JavaScript",
 }
 
 LANG_COLORS = {
@@ -73,6 +128,10 @@ LANG_COLORS = {
     "CUDA": "#3A4E3A",
     "C": "#555555",
     "CMake": "#DA3434",
+    "Go": "#00ADD8",
+    "Rust": "#DEA584",
+    "TypeScript": "#3178C6",
+    "JavaScript": "#F1E05A",
 }
 
 
@@ -95,6 +154,23 @@ def graphql_request(token: str, query: str, variables: dict) -> dict:
     return data["data"]
 
 
+def rest_get_json(token: str, path: str) -> dict | None:
+    req = urllib.request.Request(
+        f"{REST_API_URL}{path}",
+        headers={
+            "Authorization": f"bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "AlexMa616-profile-stats",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError:
+        return None
+
+
 def classify_lang(path: str) -> str | None:
     name = path.rsplit("/", 1)[-1]
     if name.startswith("Dockerfile") or name.endswith(".dockerfile"):
@@ -114,12 +190,15 @@ def fetch_all_stats(token: str) -> dict:
     merged_prs = 0
     total_contributions = 0
     total_commits = 0
+    viewer_id = ""
     lang_lines: Counter[str] = Counter()
     cursor = None
 
+    # 1. Aggregate all merged PRs (public + accessible private/org repos)
     while True:
         data = graphql_request(token, PR_QUERY, {"cursor": cursor})
         viewer = data["viewer"]
+        viewer_id = viewer["id"]
         cc = viewer["contributionsCollection"]
         total_contributions = int(cc["contributionCalendar"]["totalContributions"] or 0)
         total_commits = int(cc["totalCommitContributions"] or 0) + int(
@@ -145,11 +224,57 @@ def fetch_all_stats(token: str) -> dict:
             break
         cursor = page_info["endCursor"]
 
+    # 2. Aggregate direct (non-PR, non-merge) pushes in accessible private/org repos
+    direct_private_commits = 0
+    detail_fetches = 0
+    repo_cursor = None
+    while viewer_id:
+        try:
+            pdata = graphql_request(
+                token,
+                PRIVATE_REPOS_QUERY,
+                {"cursor": repo_cursor, "viewerId": viewer_id},
+            )
+        except Exception:
+            break
+
+        repos = pdata["viewer"]["repositories"]
+        for repo in repos["nodes"] or []:
+            nwo = repo.get("nameWithOwner")
+            branch = repo.get("defaultBranchRef") or {}
+            target = branch.get("target") or {}
+            history = (target.get("history") or {}).get("nodes") or []
+            for commit in history:
+                if (commit.get("parents") or {}).get("totalCount", 1) > 1:
+                    continue
+                if (commit.get("associatedPullRequests") or {}).get("totalCount", 0) > 0:
+                    continue
+                direct_private_commits += 1
+                additions += int(commit.get("additions") or 0)
+                deletions += int(commit.get("deletions") or 0)
+                changed_files += int(commit.get("changedFilesIfAvailable") or 0)
+
+                if nwo and detail_fetches < MAX_DIRECT_PRIVATE_COMMIT_DETAILS:
+                    detail_fetches += 1
+                    detail = rest_get_json(token, f"/repos/{nwo}/commits/{commit['oid']}")
+                    if detail and isinstance(detail.get("files"), list):
+                        for f in detail["files"]:
+                            lang = classify_lang(f.get("filename", ""))
+                            if lang:
+                                lang_lines[lang] += int(f.get("additions") or 0) + int(
+                                    f.get("deletions") or 0
+                                )
+
+        if not repos["pageInfo"]["hasNextPage"]:
+            break
+        repo_cursor = repos["pageInfo"]["endCursor"]
+
     return {
         "additions": additions,
         "deletions": deletions,
         "changed_files": changed_files,
         "merged_prs": merged_prs,
+        "direct_private_commits": direct_private_commits,
         "total_contributions": total_contributions,
         "total_commits": total_commits,
         "lang_lines": lang_lines,
@@ -164,6 +289,11 @@ def render_code_activity_svg(stats: dict) -> str:
     files_str = f"{stats['changed_files']:,}"
     contrib_str = f"{stats['total_contributions']:,}"
     merged_str = f"{stats['merged_prs']:,}"
+    subtitle = (
+        f"Across {merged_str} Merged PRs &amp; Direct Commits"
+        if stats["direct_private_commits"] > 0
+        else f"Across {merged_str} Merged PRs &amp; Recent Contributions"
+    )
 
     return f"""<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="codeActivityTitle">
   <title id="codeActivityTitle">Code Activity &amp; Impact</title>
@@ -178,7 +308,7 @@ def render_code_activity_svg(stats: dict) -> str:
   <rect x="0.5" y="0.5" rx="12" width="{width - 1}" height="{height - 1}" fill="#FFFFFF" stroke="#CBD5E1" />
 
   <text x="24" y="30" class="title">Code Activity &amp; Impact</text>
-  <text x="{width - 24}" y="30" text-anchor="end" class="subtitle">Across {merged_str} Merged PRs &amp; Recent Contributions</text>
+  <text x="{width - 24}" y="30" text-anchor="end" class="subtitle">{subtitle}</text>
 
   <line x1="24" y1="42" x2="{width - 24}" y2="42" class="divider" />
 
@@ -263,7 +393,6 @@ def render_top_langs_svg(lang_lines: Counter[str], height: int = 220) -> str:
 
 def update_github_stats_commits(stats_svg_path: Path, total_commits: int) -> int:
     svg = stats_svg_path.read_text(encoding="utf-8")
-    # Update the displayed Total Commits stat value if our GraphQL viewer count is higher
     m = re.search(r'data-testid="commits"[^>]*>([^<]+)<', svg)
     if m:
         cur_val = int(re.sub(r"[^0-9]", "", m.group(1)) or "0")
@@ -284,7 +413,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate code activity & top langs SVGs.")
     parser.add_argument("--output", required=True, help="Output path for code-activity.svg")
     parser.add_argument("--top-langs", help="Output path for top-langs.svg")
-    parser.add_argument("--stats-svg", help="Path to github-stats.svg to sync private commits & match height")
+    parser.add_argument(
+        "--stats-svg",
+        help="Path to github-stats.svg to sync private commits & match height",
+    )
     args = parser.parse_args()
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -311,6 +443,7 @@ def main() -> None:
 
     print(
         f"Generated SVGs: commits={stats['total_commits']}, "
+        f"direct_private_commits={stats['direct_private_commits']}, "
         f"+{stats['additions']}/-{stats['deletions']}, "
         f"top_langs={stats['lang_lines'].most_common(6)}"
     )
