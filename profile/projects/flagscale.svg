@@ -1,8 +1,8 @@
 
       <svg
-        width="400"
-        height="140"
-        viewBox="0 0 400 140"
+        width="440"
+        height="150"
+        viewBox="0 0 440 150"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
@@ -81,7 +81,7 @@
           rx="12"
           height="99%"
           stroke="#CBD5E1"
-          width="399"
+          width="439"
           fill="#FFFFFF"
           stroke-opacity="1"
         />
