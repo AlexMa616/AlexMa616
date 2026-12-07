@@ -1,0 +1,65 @@
+name: Update GitHub Overview Cards
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - ".github/workflows/github-overview.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: profile-card-updates
+  cancel-in-progress: false
+
+jobs:
+  update-overview:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+
+      - name: Generate GitHub Stats card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: >-
+            username=AlexMa616&show_icons=true&number_format=long&include_all_commits=true&count_private=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&ring_color=0369A1&rank_icon=github&border_radius=12
+          path: profile/github-stats.svg
+          # 配置 PROFILE_TOKEN 后可统计包括组织仓库、私有仓库在内的全部 Commits 与贡献量
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Generate Most Used Languages card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: >-
+            username=AlexMa616&layout=compact&langs_count=8&hide=html,javascript,css,jupyter%20notebook&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&border_radius=12&custom_title=Most%20Used%20Languages
+          path: profile/top-langs.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Commit updated overview cards
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add profile/github-stats.svg profile/top-langs.svg
+
+          if git diff --cached --quiet; then
+            echo "GitHub overview cards are already up to date."
+            exit 0
+          fi
+
+          git commit -m "chore: update GitHub overview cards"
+          git pull --rebase
+          git push

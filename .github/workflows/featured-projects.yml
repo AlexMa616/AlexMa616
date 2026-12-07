@@ -1,0 +1,98 @@
+name: Update Featured Project Cards
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - ".github/workflows/featured-projects.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: profile-project-cards
+  cancel-in-progress: false
+
+jobs:
+  update-projects:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+
+      - name: Generate minicpm-attention card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=AlexMa616&repo=minicpm-attention-optimization-iluvatar&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
+          path: profile/projects/minicpm-attention.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Generate vllm-plugin-FL card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=flagos-ai&repo=vllm-plugin-FL&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
+          path: profile/projects/vllm-plugin-fl.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Generate Megatron-LM-FL card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=flagos-ai&repo=Megatron-LM-FL&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
+          path: profile/projects/megatron-lm-fl.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Generate TransformerEngine-FL card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=flagos-ai&repo=TransformerEngine-FL&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
+          path: profile/projects/transformer-engine-fl.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Generate FlagScale card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=flagos-ai&repo=FlagScale&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
+          path: profile/projects/flagscale.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Generate FlagCX card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=flagos-ai&repo=FlagCX&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
+          path: profile/projects/flagcx.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Commit updated project cards
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add profile/projects/*.svg
+
+          if git diff --cached --quiet; then
+            echo "Project cards are already up to date."
+            exit 0
+          fi
+
+          git commit -m "chore: update featured project cards"
+          git pull --rebase
+          git push
