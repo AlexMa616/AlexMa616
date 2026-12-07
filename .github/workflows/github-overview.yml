@@ -38,27 +38,14 @@ jobs:
           token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true
 
-      - name: Generate Most Used Languages card
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: top-langs
-          options: >-
-            username=AlexMa616&layout=donut&langs_count=6&hide=html,javascript,css,jupyter%20notebook&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&border_radius=12&custom_title=Most%20Used%20Languages
-          path: profile/top-langs.svg
-          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
-          fail_on_error: true
-
-      - name: Match overview card heights
-        run: >-
-          python3 scripts/normalize_cards.py
-          --match-height profile/github-stats.svg profile/top-langs.svg
-
-      - name: Generate Code Activity card
+      - name: Sync private commits and generate Top Languages & Code Activity cards
         env:
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
         run: >-
           python3 scripts/generate_code_activity.py
           --output profile/code-activity.svg
+          --top-langs profile/top-langs.svg
+          --stats-svg profile/github-stats.svg
 
       - name: Commit updated overview cards
         shell: bash
