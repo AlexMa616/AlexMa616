@@ -34,7 +34,7 @@
   <line x1="585" y1="54" x2="585" y2="100" class="divider" />
 
   <g transform="translate(681, 76)">
-    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#0284C7">256</text>
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#0284C7">257</text>
     <text x="0" y="22" text-anchor="middle" class="metric-label">Contributions (1Y)</text>
   </g>
 </svg>
