@@ -9,6 +9,7 @@ on:
       - master
     paths:
       - ".github/workflows/featured-projects.yml"
+      - "scripts/normalize_cards.py"
   workflow_dispatch:
 
 concurrency:
@@ -53,6 +54,15 @@ jobs:
           token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true
 
+      - name: Generate Torch-FL card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: pin
+          options: username=flagos-ai&repo=Torch-FL&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
+          path: profile/projects/torch-fl.svg
+          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
       - name: Generate FlagScale card
         uses: stats-organization/github-readme-stats-action@v2
         with:
@@ -70,6 +80,16 @@ jobs:
           path: profile/projects/flagcx.svg
           token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true
+
+      - name: Normalize project card dimensions
+        run: >-
+          python3 scripts/normalize_cards.py --pins
+          profile/projects/vllm-plugin-fl.svg
+          profile/projects/megatron-lm-fl.svg
+          profile/projects/transformer-engine-fl.svg
+          profile/projects/torch-fl.svg
+          profile/projects/flagscale.svg
+          profile/projects/flagcx.svg
 
       - name: Commit updated project cards
         shell: bash
