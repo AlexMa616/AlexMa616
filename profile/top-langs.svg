@@ -1,181 +1,26 @@
+<svg width="330" height="220" viewBox="0 0 330 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="topLangsTitle">
+  <title id="topLangsTitle">Most Used Languages</title>
+  <style>
+    .header { font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif; fill: #0369A1; }
+    .lang-name { font: 400 12.5px 'Segoe UI', Ubuntu, Sans-Serif; fill: #334155; }
+  </style>
 
-      <svg
-        width="350"
-        height="220"
-        viewBox="0 0 350 220"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        role="img"
-        aria-labelledby="descId"
-      >
-        <title id="titleId"></title>
-        <desc id="descId"></desc>
-        <style>
-          .header {
-            font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-            fill: #0369A1;
-            animation: fadeInAnimation 0.8s ease-in-out forwards;
-          }
-          @supports(-moz-appearance: auto) {
-            /* Selector detects Firefox */
-            .header { font-size: 15.5px; }
-          }
-          
-    @keyframes slideInAnimation {
-      from {
-        width: 0;
-      }
-      to {
-        width: calc(100%-100px);
-      }
-    }
-    @keyframes growWidthAnimation {
-      from {
-        width: 0;
-      }
-      to {
-        width: 100%;
-      }
-    }
-    .stat {
-      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: #334155;
-    }
-    @supports(-moz-appearance: auto) {
-      /* Selector detects Firefox */
-      .stat { font-size:12px; }
-    }
-    .bold { font-weight: 700 }
-    .lang-name {
-      font: 400 11px "Segoe UI", Ubuntu, Sans-Serif;
-      fill: #334155;
-    }
-    .stagger {
-      opacity: 0;
-      animation: fadeInAnimation 0.3s ease-in-out forwards;
-    }
-    #rect-mask rect{
-      animation: slideInAnimation 1s ease-in-out forwards;
-    }
-    .lang-progress{
-      animation: growWidthAnimation 0.6s ease-in-out forwards;
-    }
-    .progress-background { fill: #ddd; }
-    
-          
-
-          
-      /* Animations */
-      @keyframes scaleInAnimation {
-        from {
-          transform: translate(-5px, 5px) scale(0);
-        }
-        to {
-          transform: translate(-5px, 5px) scale(1);
-        }
-      }
-      @keyframes fadeInAnimation {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-    
-          
-        </style>
-
-        
-        <defs>
-          
-          
-        </defs>
-        
-
-        <rect
-          data-testid="card-bg"
-          class="card-bg"
-          x="0.5"
-          y="0.5"
-          rx="12"
-          height="99%"
-          stroke="#CBD5E1"
-          width="349"
-          fill="#FFFFFF"
-          stroke-opacity="1"
-        />
-
-        
-      <g
-        data-testid="card-title"
-        transform="translate(25, 35)"
-      >
-        <g transform="translate(0, 0)">
-      <text
-        x="0"
-        y="0"
-        class="header"
-        data-testid="header"
-      >Most Used Languages</text>
-    </g>
-      </g>
-    
-
-        <g
-          data-testid="main-card-body"
-          transform="translate(0, 57.5)"
-        >
-          
-    <svg data-testid="lang-items" x="25">
-      
-    <g transform="translate(0, 0)">
-      <g transform="translate(0, 0)">
-        <g transform="translate(0, 0)">
-    <g class="stagger" style="animation-delay: 450ms">
-      <circle cx="5" cy="6" r="5" fill="#3572A5" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        Python 95.02%
-      </text>
-    </g>
-  </g><g transform="translate(0, 32)">
-    <g class="stagger" style="animation-delay: 600ms">
-      <circle cx="5" cy="6" r="5" fill="#89e051" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        Shell 4.98%
-      </text>
-    </g>
+  <rect data-testid="card-bg" x="0.5" y="0.5" rx="12" height="99%" stroke="#CBD5E1" width="329" fill="#FFFFFF" />
+  <g data-testid="card-title" transform="translate(24, 35)">
+    <text x="0" y="0" class="header">Most Used Languages</text>
   </g>
-      </g>
-
-      <g transform="translate(125, -45)">
-        <svg width="350" height="350">
-       <g class="stagger" style="animation-delay: 600ms">
-        <path
-          data-testid="lang-donut"
-          size="95.02"
-          d="M 99.22344165609655 62.75150170965543 A 56.66666666666667 56.66666666666667 0 1 0 116.66666666666667 60"
-          stroke="#3572A5"
-          fill="none"
-          stroke-width="12">
-        </path>
-      </g>
-      
-       <g class="stagger" style="animation-delay: 700ms">
-        <path
-          data-testid="lang-donut"
-          size="4.98"
-          d="M 116.66666666666666 60 A 56.66666666666667 56.66666666666667 0 0 0 99.22344165609655 62.75150170965543"
-          stroke="#89e051"
-          fill="none"
-          stroke-width="12">
-        </path>
-      </g>
-      </svg>
-      </g>
-    </g>
-  
-    </svg>
-  
-        </g>
-      </svg>
-    
+  <g data-testid="main-card-body">
+  <g transform="translate(24, 66)"><circle cx="5" cy="-4" r="5" fill="#3572A5" /><text x="16" y="0" class="lang-name">Python 57.41%</text></g>
+  <g transform="translate(24, 90)"><circle cx="5" cy="-4" r="5" fill="#0EA5E9" /><text x="16" y="0" class="lang-name">YAML 25.42%</text></g>
+  <g transform="translate(24, 114)"><circle cx="5" cy="-4" r="5" fill="#89E051" /><text x="16" y="0" class="lang-name">Shell 14.31%</text></g>
+  <g transform="translate(24, 138)"><circle cx="5" cy="-4" r="5" fill="#384D54" /><text x="16" y="0" class="lang-name">Dockerfile 2.33%</text></g>
+  <g transform="translate(24, 162)"><circle cx="5" cy="-4" r="5" fill="#F34B7D" /><text x="16" y="0" class="lang-name">C++ 0.48%</text></g>
+  <g transform="translate(24, 186)"><circle cx="5" cy="-4" r="5" fill="#DA3434" /><text x="16" y="0" class="lang-name">CMake 0.05%</text></g>
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#3572A5" stroke-width="14" stroke-dasharray="187.58 326.73" stroke-dashoffset="-0.00" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#0EA5E9" stroke-width="14" stroke-dasharray="83.04 326.73" stroke-dashoffset="-187.58" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#89E051" stroke-width="14" stroke-dasharray="46.75 326.73" stroke-dashoffset="-270.62" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#384D54" stroke-width="14" stroke-dasharray="7.62 326.73" stroke-dashoffset="-317.37" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#F34B7D" stroke-width="14" stroke-dasharray="1.58 326.73" stroke-dashoffset="-324.99" transform="rotate(-90 248 118)" />
+  <circle cx="248" cy="118" r="52" fill="transparent" stroke="#DA3434" stroke-width="14" stroke-dasharray="0.16 326.73" stroke-dashoffset="-326.57" transform="rotate(-90 248 118)" />
+  </g>
+</svg>
