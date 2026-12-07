@@ -1,0 +1,44 @@
+<svg width="780" height="116" viewBox="0 0 780 116" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="codeActivityTitle">
+  <title id="codeActivityTitle">Code Activity &amp; Lines Changed</title>
+  <style>
+    .title { font: 600 16px 'Segoe UI', Ubuntu, Sans-Serif; fill: #0369A1; }
+    .subtitle { font: 400 11.5px 'Segoe UI', Ubuntu, Sans-Serif; fill: #64748B; }
+    .metric-val { font: 700 22px 'Segoe UI', Ubuntu, Sans-Serif; }
+    .metric-label { font: 500 12px 'Segoe UI', Ubuntu, Sans-Serif; fill: #475569; }
+    .divider { stroke: #E2E8F0; stroke-width: 1; }
+  </style>
+
+  <rect x="0.5" y="0.5" rx="12" width="779" height="115" fill="#FFFFFF" stroke="#CBD5E1" />
+
+  <text x="24" y="30" class="title">Code Activity &amp; Impact</text>
+  <text x="756" y="30" text-anchor="end" class="subtitle">Across 67 Merged PRs &amp; Recent Contributions</text>
+
+  <line x1="24" y1="42" x2="756" y2="42" class="divider" />
+
+  <!-- Column 1: Lines Added -->
+  <g transform="translate(105, 76)">
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#059669">+120,121</text>
+    <text x="0" y="22" text-anchor="middle" class="metric-label">Lines Added</text>
+  </g>
+  <line x1="201" y1="54" x2="201" y2="100" class="divider" />
+
+  <!-- Column 2: Lines Deleted -->
+  <g transform="translate(297, 76)">
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#DC2626">-18,942</text>
+    <text x="0" y="22" text-anchor="middle" class="metric-label">Lines Deleted</text>
+  </g>
+  <line x1="393" y1="54" x2="393" y2="100" class="divider" />
+
+  <!-- Column 3: Files Changed -->
+  <g transform="translate(489, 76)">
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#0369A1">1,585</text>
+    <text x="0" y="22" text-anchor="middle" class="metric-label">Files Changed</text>
+  </g>
+  <line x1="585" y1="54" x2="585" y2="100" class="divider" />
+
+  <!-- Column 4: Contributions (Last Year) -->
+  <g transform="translate(681, 76)">
+    <text x="0" y="0" text-anchor="middle" class="metric-val" fill="#0284C7">254</text>
+    <text x="0" y="22" text-anchor="middle" class="metric-label">Contributions (1Y)</text>
+  </g>
+</svg>
