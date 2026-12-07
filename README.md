@@ -16,9 +16,6 @@
 
 <div align="center">
 
-<a href="https://github.com/AlexMa616/minicpm-attention-optimization-iluvatar">
-  <img width="420" height="145" src="./profile/projects/minicpm-attention.svg" alt="minicpm-attention-optimization-iluvatar" />
-</a>
 <a href="https://github.com/flagos-ai/vllm-plugin-FL">
   <img width="420" height="145" src="./profile/projects/vllm-plugin-fl.svg" alt="vllm-plugin-FL" />
 </a>

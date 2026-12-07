@@ -26,15 +26,6 @@ jobs:
       - name: Checkout profile repository
         uses: actions/checkout@v4
 
-      - name: Generate minicpm-attention card
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: pin
-          options: username=AlexMa616&repo=minicpm-attention-optimization-iluvatar&show_owner=true&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&border_radius=12
-          path: profile/projects/minicpm-attention.svg
-          token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
-          fail_on_error: true
-
       - name: Generate vllm-plugin-FL card
         uses: stats-organization/github-readme-stats-action@v2
         with:
