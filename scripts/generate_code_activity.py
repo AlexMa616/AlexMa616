@@ -19,13 +19,14 @@ from pathlib import Path
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 REST_API_URL = "https://api.github.com"
-MAX_DIRECT_PRIVATE_COMMIT_DETAILS = 150
+MAX_DIRECT_PRIVATE_COMMIT_DETAILS = 200
 
 PR_QUERY = """
 query($cursor: String) {
   viewer {
     id
     login
+    name
     contributionsCollection {
       totalCommitContributions
       restrictedContributionsCount
@@ -57,7 +58,7 @@ query($cursor: String) {
 """
 
 PRIVATE_REPOS_QUERY = """
-query($cursor: String, $viewerId: ID!) {
+query($cursor: String) {
   viewer {
     repositories(
       first: 50
@@ -74,17 +75,67 @@ query($cursor: String, $viewerId: ID!) {
         defaultBranchRef {
           target {
             ... on Commit {
-              history(first: 100, author: { id: $viewerId }) {
+              history(first: 100) {
                 nodes {
                   oid
                   additions
                   deletions
                   changedFilesIfAvailable
+                  author {
+                    name
+                    email
+                    user {
+                      login
+                    }
+                  }
                   parents {
                     totalCount
                   }
                   associatedPullRequests(first: 1) {
                     totalCount
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+ORG_PRIVATE_REPOS_QUERY = """
+query {
+  viewer {
+    organizations(first: 20) {
+      nodes {
+        repositories(first: 50, privacy: PRIVATE) {
+          nodes {
+            nameWithOwner
+            defaultBranchRef {
+              target {
+                ... on Commit {
+                  history(first: 100) {
+                    nodes {
+                      oid
+                      additions
+                      deletions
+                      changedFilesIfAvailable
+                      author {
+                        name
+                        email
+                        user {
+                          login
+                        }
+                      }
+                      parents {
+                        totalCount
+                      }
+                      associatedPullRequests(first: 1) {
+                        totalCount
+                      }
+                    }
                   }
                 }
               }
@@ -125,7 +176,7 @@ LANG_COLORS = {
     "Shell": "#89E051",
     "Dockerfile": "#384D54",
     "C++": "#F34B7D",
-    "CUDA": "#3A4E3A",
+    "CUDA": "#76B900",
     "C": "#555555",
     "CMake": "#DA3434",
     "Go": "#00ADD8",
@@ -183,6 +234,25 @@ def classify_lang(path: str) -> str | None:
     return EXT_TO_LANG.get(ext)
 
 
+def is_viewer_commit(author: dict | None, viewer_login: str, viewer_name: str, viewer_email: str) -> bool:
+    if not author:
+        return False
+    user = author.get("user") or {}
+    if (user.get("login") or "").lower() == viewer_login.lower():
+        return True
+    email = (author.get("email") or "").lower()
+    name = (author.get("name") or "").lower()
+    if viewer_email and email == viewer_email.lower():
+        return True
+    if any(k in email for k in (viewer_login.lower(), "mahanting")):
+        return True
+    if any(k in name for k in (viewer_login.lower(), "hanting", "马函廷", "alexma")):
+        return True
+    if viewer_name and name == viewer_name.lower():
+        return True
+    return False
+
+
 def fetch_all_stats(token: str) -> dict:
     additions = 0
     deletions = 0
@@ -190,7 +260,9 @@ def fetch_all_stats(token: str) -> dict:
     merged_prs = 0
     total_contributions = 0
     total_commits = 0
-    viewer_id = ""
+    viewer_login = ""
+    viewer_name = ""
+    viewer_email = ""
     lang_lines: Counter[str] = Counter()
     cursor = None
 
@@ -198,7 +270,9 @@ def fetch_all_stats(token: str) -> dict:
     while True:
         data = graphql_request(token, PR_QUERY, {"cursor": cursor})
         viewer = data["viewer"]
-        viewer_id = viewer["id"]
+        viewer_login = viewer.get("login") or ""
+        viewer_name = viewer.get("name") or ""
+        viewer_email = viewer.get("email") or ""
         cc = viewer["contributionsCollection"]
         total_contributions = int(cc["contributionCalendar"]["totalContributions"] or 0)
         total_commits = int(cc["totalCommitContributions"] or 0) + int(
@@ -224,56 +298,70 @@ def fetch_all_stats(token: str) -> dict:
             break
         cursor = page_info["endCursor"]
 
-    # 2. Aggregate direct (non-PR, non-merge) pushes in accessible private/org repos
-    direct_private_commits = 0
-    detail_fetches = 0
+    # 2. Collect accessible private repos (personal + collaborator + organization)
+    private_repos: dict[str, dict] = {}
     repo_cursor = None
-    while viewer_id:
+    while True:
         try:
-            pdata = graphql_request(
-                token,
-                PRIVATE_REPOS_QUERY,
-                {"cursor": repo_cursor, "viewerId": viewer_id},
-            )
+            pdata = graphql_request(token, PRIVATE_REPOS_QUERY, {"cursor": repo_cursor})
         except Exception:
             break
-
         repos = pdata["viewer"]["repositories"]
         for repo in repos["nodes"] or []:
-            nwo = repo.get("nameWithOwner")
-            branch = repo.get("defaultBranchRef") or {}
-            target = branch.get("target") or {}
-            history = (target.get("history") or {}).get("nodes") or []
-            for commit in history:
-                if (commit.get("parents") or {}).get("totalCount", 1) > 1:
-                    continue
-                if (commit.get("associatedPullRequests") or {}).get("totalCount", 0) > 0:
-                    continue
-                direct_private_commits += 1
-                additions += int(commit.get("additions") or 0)
-                deletions += int(commit.get("deletions") or 0)
-                changed_files += int(commit.get("changedFilesIfAvailable") or 0)
-
-                if nwo and detail_fetches < MAX_DIRECT_PRIVATE_COMMIT_DETAILS:
-                    detail_fetches += 1
-                    detail = rest_get_json(token, f"/repos/{nwo}/commits/{commit['oid']}")
-                    if detail and isinstance(detail.get("files"), list):
-                        for f in detail["files"]:
-                            lang = classify_lang(f.get("filename", ""))
-                            if lang:
-                                lang_lines[lang] += int(f.get("additions") or 0) + int(
-                                    f.get("deletions") or 0
-                                )
-
+            if repo and repo.get("nameWithOwner"):
+                private_repos[repo["nameWithOwner"]] = repo
         if not repos["pageInfo"]["hasNextPage"]:
             break
         repo_cursor = repos["pageInfo"]["endCursor"]
+
+    try:
+        odata = graphql_request(token, ORG_PRIVATE_REPOS_QUERY, {})
+        for org in (odata["viewer"]["organizations"]["nodes"] or []):
+            for repo in (org.get("repositories", {}).get("nodes") or []):
+                if repo and repo.get("nameWithOwner"):
+                    private_repos[repo["nameWithOwner"]] = repo
+    except Exception:
+        pass
+
+    # 3. Aggregate direct (non-PR, non-merge) pushes by the viewer on private repos
+    direct_private_commits = 0
+    detail_fetches = 0
+    for nwo, repo in private_repos.items():
+        branch = repo.get("defaultBranchRef") or {}
+        target = branch.get("target") or {}
+        history = (target.get("history") or {}).get("nodes") or []
+        for commit in history:
+            if not is_viewer_commit(
+                commit.get("author"), viewer_login, viewer_name, viewer_email
+            ):
+                continue
+            if (commit.get("parents") or {}).get("totalCount", 1) > 1:
+                continue
+            if (commit.get("associatedPullRequests") or {}).get("totalCount", 0) > 0:
+                continue
+
+            direct_private_commits += 1
+            additions += int(commit.get("additions") or 0)
+            deletions += int(commit.get("deletions") or 0)
+            changed_files += int(commit.get("changedFilesIfAvailable") or 0)
+
+            if detail_fetches < MAX_DIRECT_PRIVATE_COMMIT_DETAILS:
+                detail_fetches += 1
+                detail = rest_get_json(token, f"/repos/{nwo}/commits/{commit['oid']}")
+                if detail and isinstance(detail.get("files"), list):
+                    for f in detail["files"]:
+                        lang = classify_lang(f.get("filename", ""))
+                        if lang:
+                            lang_lines[lang] += int(f.get("additions") or 0) + int(
+                                f.get("deletions") or 0
+                            )
 
     return {
         "additions": additions,
         "deletions": deletions,
         "changed_files": changed_files,
         "merged_prs": merged_prs,
+        "private_repos_found": len(private_repos),
         "direct_private_commits": direct_private_commits,
         "total_contributions": total_contributions,
         "total_commits": total_commits,
@@ -443,6 +531,7 @@ def main() -> None:
 
     print(
         f"Generated SVGs: commits={stats['total_commits']}, "
+        f"private_repos_found={stats['private_repos_found']}, "
         f"direct_private_commits={stats['direct_private_commits']}, "
         f"+{stats['additions']}/-{stats['deletions']}, "
         f"top_langs={stats['lang_lines'].most_common(6)}"
