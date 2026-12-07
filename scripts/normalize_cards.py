@@ -10,7 +10,7 @@ PIN_HEIGHT = 150
 PIN_FOOTER_Y = 78
 
 CUSTOM_DESCRIPTIONS = {
-    "torch-fl.svg": "PyTorch multi-chip backend adaptation built on the FlagOS unified stack.",
+    "torch-fl.svg": "PyTorch multi-chip backend built on the FlagOS stack.",
 }
 
 

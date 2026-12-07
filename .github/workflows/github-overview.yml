@@ -33,7 +33,7 @@ jobs:
         with:
           card: stats
           options: >-
-            username=AlexMa616&show_icons=true&number_format=long&include_all_commits=true&count_private=true&hide=stars&show=prs_merged,prs_merged_percentage&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&ring_color=0369A1&rank_icon=github&border_radius=12
+            username=AlexMa616&show_icons=true&number_format=long&count_private=true&hide=stars&show=prs_merged,prs_merged_percentage&hide_border=false&border_color=CBD5E1&bg_color=FFFFFF&title_color=0369A1&text_color=334155&icon_color=0EA5E9&ring_color=0369A1&rank_icon=github&border_radius=12
           path: profile/github-stats.svg
           token: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true
