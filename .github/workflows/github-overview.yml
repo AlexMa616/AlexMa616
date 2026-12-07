@@ -10,6 +10,7 @@ on:
     paths:
       - ".github/workflows/github-overview.yml"
       - "scripts/normalize_cards.py"
+      - "scripts/generate_code_activity.py"
   workflow_dispatch:
 
 concurrency:
@@ -52,13 +53,20 @@ jobs:
           python3 scripts/normalize_cards.py
           --match-height profile/github-stats.svg profile/top-langs.svg
 
+      - name: Generate Code Activity card
+        env:
+          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/generate_code_activity.py
+          --output profile/code-activity.svg
+
       - name: Commit updated overview cards
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add profile/github-stats.svg profile/top-langs.svg
+          git add profile/github-stats.svg profile/top-langs.svg profile/code-activity.svg
 
           if git diff --cached --quiet; then
             echo "GitHub overview cards are already up to date."

@@ -40,5 +40,8 @@
 <p align="center">
   <a href="https://github.com/AlexMa616"><img height="215" src="./profile/github-stats.svg" alt="AlexMa616's GitHub statistics" /></a>&nbsp;<a href="https://github.com/AlexMa616"><img height="215" src="./profile/top-langs.svg" alt="Most-used languages" /></a>
 </p>
+<p align="center">
+  <a href="https://github.com/AlexMa616"><img width="98%" src="./profile/code-activity.svg" alt="Code Activity and Lines Changed" /></a>
+</p>
 
 <p align="center"><sub>Statistics include commits and contributions across personal and organization repositories (updated automatically via GitHub Actions).</sub></p>
