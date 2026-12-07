@@ -122,7 +122,7 @@
     
 
     <text class="description" x="25" y="-5"> 
-      <tspan dy="1.2em" x="25">PyTorch multi-chip backend adaptation built on the FlagOS unified stack.</tspan>
+      <tspan dy="1.2em" x="25">PyTorch multi-chip backend built on the FlagOS stack.</tspan>
     </text>
 
     <g transform="translate(30, 45)">
